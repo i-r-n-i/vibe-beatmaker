@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Beatmaker 🎧 | Web Audio API Sequencer</title>
+    <!-- Google Fonts for futuristic high-tech vibe -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <span class="pulse-dot"></span>
+                <h1>VIBE BEATMAKER</h1>
+            </div>
+            <p class="subtitle">Учебный проект • Web Audio API Synthesizer & Sequencer</p>
+        </header>
+
+        <!-- Visualizer Section -->
+        <section class="visualizer-container">
+            <canvas id="visualizer"></canvas>
+            <div class="visualizer-overlay">
+                <span id="current-step-display">STEP: 0</span>
+                <span id="current-time-display">00:00</span>
+            </div>
+        </section>
+
+        <!-- Controls Section -->
+        <section class="controls-panel">
+            <div class="control-group playback-controls">
+                <button id="play-btn" class="btn btn-primary" title="Play">
+                    <svg viewBox="0 0 24 24" class="icon"><path d="M8 5v14l11-7z"/></svg>
+                    PLAY
+                </button>
+                <button id="pause-btn" class="btn btn-secondary" title="Pause" disabled>
+                    <svg viewBox="0 0 24 24" class="icon"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    PAUSE
+                </button>
+                <button id="clear-btn" class="btn btn-danger" title="Clear Grid">
+                    <svg viewBox="0 0 24 24" class="icon"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    CLEAR
+                </button>
+            </div>
+
+            <div class="control-group parameter-controls">
+                <div class="slider-wrapper">
+                    <div class="slider-labels">
+                        <label for="bpm-slider">TEMPO</label>
+                        <span id="bpm-val" class="digital-value">120 BPM</span>
+                    </div>
+                    <input type="range" id="bpm-slider" min="60" max="200" value="120" class="styled-slider">
+                </div>
+
+                <div class="slider-wrapper">
+                    <div class="slider-labels">
+                        <label for="volume-slider">VOLUME</label>
+                        <span id="volume-val" class="digital-value">80%</span>
+                    </div>
+                    <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.8" class="styled-slider">
+                </div>
+            </div>
+
+            <div class="control-group preset-controls">
+                <label for="preset-select">PRESET VIBES</label>
+                <div class="select-wrapper">
+                    <select id="preset-select">
+                        <option value="empty">-- Пустой шаблон --</option>
+                        <option value="synthwave">Synthwave Ride 🌌</option>
+                        <option value="lofi">Lo-Fi Chill Lounge ☕</option>
+                        <option value="techno">Techno Pulse ⚡</option>
+                        <option value="hiphop">Boom-Bap Beats 🎤</option>
+                    </select>
+                </div>
+                <button id="generate-btn" class="btn btn-accent" title="Generate Random Beat">
+                    <svg viewBox="0 0 24 24" class="icon"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+                    GENERATIVE VIBE
+                </button>
+            </div>
+        </section>
+
+        <!-- Sequencer Grid Section -->
+        <section class="sequencer-container">
+            <!-- Beat numbers helper -->
+            <div class="grid-header">
+                <div class="instrument-label-placeholder"></div>
+                <div class="step-numbers">
+                    <span>1</span><span>2</span><span>3</span><span>4</span>
+                    <span>5</span><span>6</span><span>7</span><span>8</span>
+                    <span>9</span><span>10</span><span>11</span><span>12</span>
+                    <span>13</span><span>14</span><span>15</span><span>16</span>
+                </div>
+            </div>
+
+            <!-- Instrument Rows -->
+            <div class="sequencer-grid">
+                <!-- KICK ROW -->
+                <div class="grid-row" data-instrument="kick">
+                    <div class="instrument-info">
+                        <span class="inst-icon">🥁</span>
+                        <span class="inst-name">Kick</span>
+                    </div>
+                    <div class="step-pads">
+                        <button class="pad" data-step="0"></button>
+                        <button class="pad" data-step="1"></button>
+                        <button class="pad" data-step="2"></button>
+                        <button class="pad" data-step="3"></button>
+                        <button class="pad" data-step="4"></button>
+                        <button class="pad" data-step="5"></button>
+                        <button class="pad" data-step="6"></button>
+                        <button class="pad" data-step="7"></button>
+                        <button class="pad" data-step="8"></button>
+                        <button class="pad" data-step="9"></button>
+                        <button class="pad" data-step="10"></button>
+                        <button class="pad" data-step="11"></button>
+                        <button class="pad" data-step="12"></button>
+                        <button class="pad" data-step="13"></button>
+                        <button class="pad" data-step="14"></button>
+                        <button class="pad" data-step="15"></button>
+                    </div>
+                </div>
+
+                <!-- SNARE ROW -->
+                <div class="grid-row" data-instrument="snare">
+                    <div class="instrument-info">
+                        <span class="inst-icon">🥁</span>
+                        <span class="inst-name">Snare</span>
+                    </div>
+                    <div class="step-pads">
+                        <button class="pad" data-step="0"></button>
+                        <button class="pad" data-step="1"></button>
+                        <button class="pad" data-step="2"></button>
+                        <button class="pad" data-step="3"></button>
+                        <button class="pad" data-step="4"></button>
+                        <button class="pad" data-step="5"></button>
+                        <button class="pad" data-step="6"></button>
+                        <button class="pad" data-step="7"></button>
+                        <button class="pad" data-step="8"></button>
+                        <button class="pad" data-step="9"></button>
+                        <button class="pad" data-step="10"></button>
+                        <button class="pad" data-step="11"></button>
+                        <button class="pad" data-step="12"></button>
+                        <button class="pad" data-step="13"></button>
+                        <button class="pad" data-step="14"></button>
+                        <button class="pad" data-step="15"></button>
+                    </div>
+                </div>
+
+                <!-- HI-HAT ROW -->
+                <div class="grid-row" data-instrument="hihat">
+                    <div class="instrument-info">
+                        <span class="inst-icon">🔔</span>
+                        <span class="inst-name">Hi-Hat</span>
+                    </div>
+                    <div class="step-pads">
+                        <button class="pad" data-step="0"></button>
+                        <button class="pad" data-step="1"></button>
+                        <button class="pad" data-step="2"></button>
+                        <button class="pad" data-step="3"></button>
+                        <button class="pad" data-step="4"></button>
+                        <button class="pad" data-step="5"></button>
+                        <button class="pad" data-step="6"></button>
+                        <button class="pad" data-step="7"></button>
+                        <button class="pad" data-step="8"></button>
+                        <button class="pad" data-step="9"></button>
+                        <button class="pad" data-step="10"></button>
+                        <button class="pad" data-step="11"></button>
+                        <button class="pad" data-step="12"></button>
+                        <button class="pad" data-step="13"></button>
+                        <button class="pad" data-step="14"></button>
+                        <button class="pad" data-step="15"></button>
+                    </div>
+                </div>
+
+                <!-- SYNTH PLUCK ROW -->
+                <div class="grid-row" data-instrument="synth">
+                    <div class="instrument-info">
+                        <span class="inst-icon">🎹</span>
+                        <span class="inst-name">Synth Pluck</span>
+                    </div>
+                    <div class="step-pads">
+                        <button class="pad" data-step="0"></button>
+                        <button class="pad" data-step="1"></button>
+                        <button class="pad" data-step="2"></button>
+                        <button class="pad" data-step="3"></button>
+                        <button class="pad" data-step="4"></button>
+                        <button class="pad" data-step="5"></button>
+                        <button class="pad" data-step="6"></button>
+                        <button class="pad" data-step="7"></button>
+                        <button class="pad" data-step="8"></button>
+                        <button class="pad" data-step="9"></button>
+                        <button class="pad" data-step="10"></button>
+                        <button class="pad" data-step="11"></button>
+                        <button class="pad" data-step="12"></button>
+                        <button class="pad" data-step="13"></button>
+                        <button class="pad" data-step="14"></button>
+                        <button class="pad" data-step="15"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Piano Jam Station -->
+        <section class="piano-container">
+            <div class="piano-header">
+                <h2>LIVE JAM PIANO 🎹</h2>
+                <p>Играйте кликами или клавишами A, S, D, F, G, H, J, K на клавиатуре</p>
+            </div>
+            <div class="piano-keyboard">
+                <button class="piano-key" data-key="KeyA" data-note="C4">
+                    <span class="note-label">C4</span>
+                    <kbd class="key-bind">A</kbd>
+                </button>
+                <button class="piano-key" data-key="KeyS" data-note="D4">
+                    <span class="note-label">D4</span>
+                    <kbd class="key-bind">S</kbd>
+                </button>
+                <button class="piano-key" data-key="KeyD" data-note="E4">
+                    <span class="note-label">E4</span>
+                    <kbd class="key-bind">D</kbd>
+                </button>
+                <button class="piano-key" data-key="KeyF" data-note="F4">
+                    <span class="note-label">F4</span>
+                    <kbd class="key-bind">F</kbd>
+                </button>
+                <button class="piano-key" data-key="KeyG" data-note="G4">
+                    <span class="note-label">G4</span>
+                    <kbd class="key-bind">G</kbd>
+                </button>
+                <button class="piano-key" data-key="KeyH" data-note="A4">
+                    <span class="note-label">A4</span>
+                    <kbd class="key-bind">H</kbd>
+                </button>
+                <button class="piano-key" data-key="KeyJ" data-note="B4">
+                    <span class="note-label">B4</span>
+                    <kbd class="key-bind">J</kbd>
+                </button>
+                <button class="piano-key" data-key="KeyK" data-note="C5">
+                    <span class="note-label">C5</span>
+                    <kbd class="key-bind">K</kbd>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- Instructions & Hotkeys -->
+        <footer>
+            <div class="hotkeys">
+                <span><strong>Пробел</strong>: Старт/Пауза</span>
+                <span><strong>Esc</strong>: Очистить сетку</span>
+            </div>
+            <div class="credits">Создано с ❤️ для курсов по вайбкодингу</div>
+        </footer>
+    </div>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
